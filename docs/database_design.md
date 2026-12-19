@@ -1,0 +1,4 @@
+# Database design
+19 tables (see `database/schema.sql`, generated from `backend/app/models.py`): users, roles, students, institutions, institution_admins, student_academic_records, academic_years, institution_intake, student_consents, verification_requests, validation_results, duplicate_matches, anomaly_alerts, institution_submissions, audit_logs, notifications, correction_requests, certificate_records, external_verification_logs.
+Key constraints: `students.apaar_id` UNIQUE (nullable); `UNIQUE(institution_id, student_code)`; `UNIQUE(student_id, institution_id)`; `UNIQUE(institution, year, course, branch)` on intake. Intake/supernumerary figures live only in `institution_intake`; totals are computed from records.
+Disputed/duplicate policy: same APAAR at two institutions → two records on one identity + a `duplicate_matches` row; same name+DOB on different identities → `name_dob_match`; reviewer decision stored, never auto-merged.

@@ -1,0 +1,18 @@
+services:
+  db:
+    image: mysql:8
+    environment: { MYSQL_ROOT_PASSWORD: rootpass, MYSQL_DATABASE: apaarsetu, MYSQL_USER: apaarsetu_user, MYSQL_PASSWORD: ChangeMe_123 }
+    ports: ["3306:3306"]
+    healthcheck: { test: ["CMD", "mysqladmin", "ping", "-h", "localhost"], interval: 5s, retries: 20 }
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: mysql+pymysql://apaarsetu_user:ChangeMe_123@db:3306/apaarsetu
+      JWT_SECRET_KEY: change-me-docker-secret-at-least-32-characters
+      CORS_ORIGINS: http://localhost:5173
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["5000:5000"]
+  frontend:
+    build: ./frontend
+    ports: ["5173:80"]
+    depends_on: [backend]
